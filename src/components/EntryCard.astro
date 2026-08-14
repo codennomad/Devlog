@@ -1,0 +1,28 @@
+---
+interface Props {
+  id: string;
+  title: string;
+  date: Date;
+  summary: string;
+  projects: string[];
+}
+const { id, title, date, summary, projects } = Astro.props;
+const iso = date.toISOString().slice(0, 10);
+---
+
+<article class="group">
+  <a
+    href={`/entries/${id}`}
+    class="block rounded-xl border border-line bg-panel/60 hover:border-red/40 transition-colors p-4 sm:p-5"
+  >
+    <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px]">
+      <time datetime={iso} class="text-red tabular-nums">{iso}</time>
+      {projects.map((p) => <span class="text-faint">#{p}</span>)}
+    </div>
+    <h2 class="text-base mt-1.5 group-hover:text-glow transition-all">{title}</h2>
+    <p class="text-sm text-muted mt-1.5 leading-relaxed">{summary}</p>
+    <span class="inline-block mt-3 text-xs text-red opacity-0 group-hover:opacity-100 transition-opacity">
+      ler →
+    </span>
+  </a>
+</article>

@@ -1,0 +1,62 @@
+---
+import "../styles/global.css";
+import { ClientRouter } from "astro:transitions";
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+const {
+  title = "Devlog — codennomad",
+  description = "A história dos projetos da frota codennomad — decisões, erros e evolução ao longo do tempo.",
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#08080a" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="alternate" type="application/rss+xml" title="Devlog codennomad" href="/rss.xml" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <ClientRouter />
+  </head>
+  <body>
+    <div class="atmosphere" aria-hidden="true"></div>
+    <div class="relative z-10 min-h-full max-w-3xl mx-auto px-4 sm:px-6">
+      <header class="py-6 flex items-center justify-between border-b border-line">
+        <a href="/" class="flex items-center gap-2.5 group">
+          <span class="grid place-items-center w-8 h-8 rounded-lg bg-red/10 border border-red/30 text-red">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="4 17 10 11 4 5"></polyline>
+              <line x1="12" y1="19" x2="20" y2="19"></line>
+            </svg>
+          </span>
+          <span class="leading-tight">
+            <span class="tracking-[0.25em] text-sm text-glow">DEVLOG</span>
+            <span class="block text-[10px] text-muted tracking-wide">codennomad // registro de bordo</span>
+          </span>
+        </a>
+        <nav class="text-xs text-muted flex gap-4">
+          <a href="/" class="hover:text-ink transition-colors">entradas</a>
+          <a href="/rss.xml" class="hover:text-ink transition-colors">rss</a>
+        </nav>
+      </header>
+
+      <main class="mt-8">
+        <slot />
+      </main>
+
+      <footer class="mt-16 py-8 border-t border-line text-[11px] text-faint flex flex-wrap gap-x-4 gap-y-1 justify-between">
+        <span>montado de memória, commits e decisões — não de um banco de dados.</span>
+        <a href="https://helm.codennomad.com" class="hover:text-muted transition-colors">estado ao vivo → Helm</a>
+      </footer>
+    </div>
+  </body>
+</html>

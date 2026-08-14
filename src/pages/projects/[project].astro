@@ -1,0 +1,44 @@
+---
+import { getCollection } from "astro:content";
+import Base from "../../layouts/Base.astro";
+import EntryCard from "../../components/EntryCard.astro";
+
+export async function getStaticPaths() {
+  const all = await getCollection("entries", ({ data }) => !data.draft);
+  const projects = [...new Set(all.flatMap((e) => e.data.projects))];
+  return projects.map((project) => ({
+    params: { project },
+    props: {
+      project,
+      entries: all
+        .filter((e) => e.data.projects.includes(project))
+        .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf()),
+    },
+  }));
+}
+
+const { project, entries } = Astro.props;
+---
+
+<Base title={`#${project} — Devlog codennomad`}>
+  <a href="/" class="inline-flex items-center gap-1.5 text-xs text-muted hover:text-ink transition-colors mb-6">
+    ← todas as entradas
+  </a>
+  <h1 class="text-xl mb-1">
+    entradas sobre <span class="text-red">#{project}</span>
+  </h1>
+  <p class="text-xs text-muted mb-8">{entries.length} entrada(s)</p>
+  <div class="space-y-3 pb-4">
+    {
+      entries.map((e) => (
+        <EntryCard
+          id={e.id}
+          title={e.data.title}
+          date={e.data.date}
+          summary={e.data.summary}
+          projects={e.data.projects}
+        />
+      ))
+    }
+  </div>
+</Base>

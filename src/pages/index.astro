@@ -1,0 +1,84 @@
+---
+import { getCollection } from "astro:content";
+import Base from "../layouts/Base.astro";
+import EntryCard from "../components/EntryCard.astro";
+
+const all = (await getCollection("entries", ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+);
+const projects = [...new Set(all.flatMap((e) => e.data.projects))].sort();
+
+// agrupa por ano (desc) para a timeline
+const groups = new Map<number, typeof all>();
+for (const e of all) {
+  const y = e.data.date.getFullYear();
+  if (!groups.has(y)) groups.set(y, []);
+  groups.get(y)!.push(e);
+}
+const years = [...groups.keys()].sort((a, b) => b - a);
+
+const oldest = all[all.length - 1]?.data.date;
+const since = oldest
+  ? oldest.toLocaleDateString("pt-BR", { month: "short", year: "numeric" })
+  : "";
+---
+
+<Base>
+  <!-- masthead -->
+  <section class="masthead pt-2 pb-12">
+    <p class="text-[11px] tracking-[0.25em] text-red mb-4">// REGISTRO DE BORDO</p>
+    <h1 class="text-4xl sm:text-5xl text-glow">
+      como cada projeto<br />chegou onde está
+    </h1>
+    <p class="text-sm text-muted mt-6 max-w-xl leading-relaxed">
+      A história dos projetos da frota <span class="text-ink">codennomad</span> — decisões, erros e
+      evolução ao longo do tempo. O <a
+        class="text-redsoft underline underline-offset-2 hover:text-red"
+        href="https://helm.codennomad.com">Helm</a
+      > mostra o estado <em>agora</em>; aqui, como cada coisa chegou lá.
+    </p>
+    <p class="text-[11px] text-faint mt-5">
+      {all.length} entradas · desde {since}
+    </p>
+  </section>
+
+  {
+    projects.length > 0 && (
+      <nav class="flex flex-wrap gap-1.5 mb-10">
+        <span class="text-[11px] text-faint mr-1 self-center">filtrar:</span>
+        {projects.map((p) => (
+          <a
+            href={`/projects/${p}`}
+            class="text-[11px] px-2 py-1 rounded-lg border border-line text-muted hover:text-red hover:border-red/40 transition-colors"
+          >
+            #{p}
+          </a>
+        ))}
+      </nav>
+    )
+  }
+
+  <!-- timeline por ano -->
+  <div class="pb-4">
+    {
+      years.map((year) => (
+        <section class="mb-10">
+          <div class="year-label mb-4">{year}</div>
+          <div class="timeline">
+            {groups.get(year)!.map((e, i) => (
+              <div class="tl-item rise" style={`animation-delay:${i * 55}ms`}>
+                <EntryCard
+                  id={e.id}
+                  title={e.data.title}
+                  date={e.data.date}
+                  summary={e.data.summary}
+                  projects={e.data.projects}
+                />
+              </div>
+            ))}
+          </div>
+        </section>
+      ))
+    }
+  </div>
+</Base>
